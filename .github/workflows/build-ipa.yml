@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   build-ipa:
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -27,9 +28,9 @@ jobs:
       - name: Install web dependencies
         run: |
           if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
+            npm ci --prefer-offline --no-audit --no-fund
           else
-            npm install --no-audit --no-fund
+            npm install --prefer-offline --no-audit --no-fund
           fi
 
       - name: Build web assets for iOS
@@ -97,30 +98,27 @@ jobs:
       - name: Build unsigned iOS app and package IPA
         working-directory: ios/App
         run: |
+          BUILD_ARGS=(
+            -scheme App
+            -configuration Release
+            -sdk iphoneos
+            -derivedDataPath build
+            -quiet
+            ARCHS=arm64
+            ONLY_ACTIVE_ARCH=YES
+            COMPILER_INDEX_STORE_ENABLE=NO
+            DEBUG_INFORMATION_FORMAT=dwarf
+            ENABLE_BITCODE=NO
+            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGN_IDENTITY=""
+            DEVELOPMENT_TEAM=""
+            build
+          )
           if [ -d App.xcworkspace ]; then
-            xcodebuild \
-              -workspace App.xcworkspace \
-              -scheme App \
-              -configuration Release \
-              -sdk iphoneos \
-              -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO \
-              CODE_SIGNING_REQUIRED=NO \
-              CODE_SIGN_IDENTITY="" \
-              DEVELOPMENT_TEAM="" \
-              build
+            xcodebuild -workspace App.xcworkspace "${BUILD_ARGS[@]}"
           else
-            xcodebuild \
-              -project App.xcodeproj \
-              -scheme App \
-              -configuration Release \
-              -sdk iphoneos \
-              -derivedDataPath build \
-              CODE_SIGNING_ALLOWED=NO \
-              CODE_SIGNING_REQUIRED=NO \
-              CODE_SIGN_IDENTITY="" \
-              DEVELOPMENT_TEAM="" \
-              build
+            xcodebuild -project App.xcodeproj "${BUILD_ARGS[@]}"
           fi
 
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
