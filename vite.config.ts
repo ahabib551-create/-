@@ -6,15 +6,24 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const base = process.env.VITE_BASE || '/';
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: [
+          'icon.svg',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+        ],
         manifest: {
-          id: '/',
+          id: base,
           name: 'نبض العقل — لعبة الذكاء والسرعة',
           short_name: 'نبض العقل',
           description: 'لعبة ذكاء وسرعة عربية بنظام مراحل متعددة مصممة للهواتف والأجهزة الذكية.',
@@ -27,46 +36,46 @@ export default defineConfig(() => {
           orientation: 'portrait',
           categories: ['games', 'puzzle', 'entertainment'],
           prefer_related_applications: false,
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           shortcuts: [
             {
               name: 'متابعة اللعب',
               short_name: 'لعب',
               description: 'ابدأ أحدث مرحلة مفتوحة فورًا',
-              url: '/?mode=play',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              url: `${base}?mode=play`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
             {
               name: 'اختيار المراحل',
               short_name: 'المراحل',
               description: 'استعرض جميع المراحل والتقدّم',
-              url: '/?mode=levels',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              url: `${base}?mode=levels`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
             {
               name: 'التحدي اللانهائي',
               short_name: 'لا نهائي',
               description: 'اختبر سرعتك بلا سقف',
-              url: '/?mode=endless',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              url: `${base}?mode=endless`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
           ],
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${base}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

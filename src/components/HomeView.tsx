@@ -11,6 +11,8 @@ import {
   Smartphone,
   Star,
 } from 'lucide-react';
+import appEmblemImg from '../assets/images/app_icon_emblem_1798453293128.jpg';
+import heroArenaImg from '../assets/images/hero_mind_arena_1798453293748.jpg';
 import { getLevelById, getPlayerRank, LEVELS, MODE_LABELS, WORLDS } from '../game/levels';
 import { getTotalStars } from '../game/storage';
 import type { PlayerSave } from '../game/types';
@@ -88,7 +90,7 @@ export function HomeView({ save, onStartLevel, onStartEndless, onOpenLevels }: H
             <div className="flex items-center gap-3.5">
               <div className="h-12 w-12 overflow-hidden rounded-2xl border border-[#F59E0B]/30 bg-[#0E1420] shadow-md shrink-0">
                 <img
-                  src="/src/assets/images/app_icon_emblem_1798453293128.jpg"
+                  src={appEmblemImg}
                   alt="شعار لعبة نبض العقل"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover"
@@ -156,7 +158,7 @@ export function HomeView({ save, onStartLevel, onStartEndless, onOpenLevels }: H
         {/* Hero Visual Artwork */}
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0E1420] lg:col-span-6 min-h-[240px] sm:min-h-[300px] shadow-xl">
           <img
-            src="/src/assets/images/hero_mind_arena_1798453293748.jpg"
+            src={heroArenaImg}
             alt="منحوتة هندسية تمثل ألغاز الذكاء والسرعة في لعبة نبض العقل"
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover"

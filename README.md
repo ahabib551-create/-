@@ -24,6 +24,12 @@
 
 > **تحويل إلى ملف APK (اختياري):** يمكن تغليف رابط التطبيق المنشور بسهولة إلى ملف `.apk` أو `.aab` لمتجر Google Play عبر **PWABuilder** أو **Bubblewrap (TWA)** نظرًا لاكتمال ملف `manifest.webmanifest` و Service Worker والأيقونات.
 
+## النشر التلقائي عبر GitHub Actions
+يحتوي المشروع على ملف `.github/workflows/deploy.yml` جاهز للبناء والنشر التلقائي على **GitHub Pages**:
+1. بعد رفع المشروع إلى GitHub، افتح **Settings ← Pages**.
+2. تحت **Build and deployment** اختر المصدر **GitHub Actions**.
+3. مع كل رفع إلى `main` (أو تشغيل يدوي من تبويب **Actions**)، سيتم فحص الكود وبناء اللعبة ونشرها تلقائيًا لتعمل وتُثبَّت على أندرويد.
+
 ## التشغيل محليًا
 ```bash
 npm install
