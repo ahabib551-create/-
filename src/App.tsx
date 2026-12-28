@@ -174,7 +174,7 @@ export default function App() {
       </main>
 
       {screen !== 'PLAYING' && (
-        <footer className="border-t border-white/6 px-4 pb-20 pt-5 text-center text-xs text-[#64748B] lg:pb-6">
+        <footer className="border-t border-white/6 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+5rem)] pt-5 text-center text-xs text-[#64748B] lg:pb-6">
           <span>نبض العقل</span>
           <span className="mx-2 text-white/15" aria-hidden="true">·</span>
           <span>
@@ -187,25 +187,27 @@ export default function App() {
       {screen !== 'PLAYING' && (
         <nav
           aria-label="التنقل الرئيسي"
-          className="safe-bottom fixed bottom-0 left-0 right-0 z-40 grid h-14 grid-cols-4 items-center border-t border-white/10 bg-[#0E1420]/95 backdrop-blur-md lg:hidden"
+          className="safe-bottom fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#0E1420]/95 backdrop-blur-md lg:hidden"
         >
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = screen === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setScreen(item.id)}
-                className={`flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                  active ? 'text-[#F59E0B]' : 'text-[#94A3B8] hover:text-white'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="text-[11px] font-bold leading-none">{item.label}</span>
-              </button>
-            );
-          })}
+          <div className="grid h-14 grid-cols-4 items-center">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = screen === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setScreen(item.id)}
+                  className={`flex h-full min-h-[44px] flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                    active ? 'text-[#F59E0B]' : 'text-[#94A3B8] hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                  <span className="text-[11px] font-bold leading-none">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
       )}
     </div>

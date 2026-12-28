@@ -86,6 +86,80 @@ jobs:
           EOF
           fi
 
+      - name: Fix Android system bar insets and edge-to-edge overlap
+        run: |
+          JAVA_DIR="android/app/src/main/java/com/ahmedhabib/nabdalaql"
+          mkdir -p "$JAVA_DIR"
+          cat > "$JAVA_DIR/MainActivity.java" <<'EOF'
+          package com.ahmedhabib.nabdalaql;
+
+          import android.graphics.Color;
+          import android.graphics.drawable.ColorDrawable;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.Window;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  Window window = getWindow();
+                  int bgColor = Color.parseColor("#0E1420");
+                  window.setBackgroundDrawable(new ColorDrawable(bgColor));
+                  window.setStatusBarColor(bgColor);
+                  window.setNavigationBarColor(bgColor);
+
+                  WindowInsetsControllerCompat controller =
+                      new WindowInsetsControllerCompat(window, window.getDecorView());
+                  controller.setAppearanceLightStatusBars(false);
+                  controller.setAppearanceLightNavigationBars(false);
+
+                  View content = findViewById(android.R.id.content);
+                  if (content != null) {
+                      content.setBackgroundColor(bgColor);
+                      ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+                          Insets systemBars = insets.getInsets(
+                              WindowInsetsCompat.Type.systemBars()
+                              | WindowInsetsCompat.Type.displayCutout()
+                              | WindowInsetsCompat.Type.ime()
+                          );
+                          v.setPadding(
+                              systemBars.left,
+                              systemBars.top,
+                              systemBars.right,
+                              systemBars.bottom
+                          );
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                      ViewCompat.requestApplyInsets(content);
+                  }
+              }
+          }
+          EOF
+
+          # Ensure dark window background and system bar colors without risking aapt2 API mismatches
+          STYLES="android/app/src/main/res/values/styles.xml"
+          if [ -f "$STYLES" ]; then
+            python3 -c '
+          path = "android/app/src/main/res/values/styles.xml"
+          text = open(path, "r", encoding="utf-8").read()
+          addition = """        <item name="android:windowBackground">#0E1420</item>
+                  <item name="android:statusBarColor">#0E1420</item>
+                  <item name="android:navigationBarColor">#0E1420</item>
+              </style>"""
+          if "android:windowBackground" not in text and "</style>" in text:
+              idx = text.rfind("</style>")
+              text = text[:idx] + addition + text[idx + len("</style>"):]
+              open(path, "w", encoding="utf-8").write(text)
+          '
+          fi
+
       - name: Build Android debug APK
         working-directory: android
         run: |

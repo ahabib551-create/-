@@ -612,7 +612,7 @@ export function GameArena({
 
   // Active Playing View
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-56px)] w-full max-w-2xl flex-col px-4 pb-6 pt-3">
+    <div className="mx-auto flex min-h-[calc(100dvh-52px-env(safe-area-inset-top,0px))] w-full max-w-2xl flex-col px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1.5rem)] pt-3">
       {/* Compact Arena HUD */}
       <div className="flex items-center justify-between gap-3">
         <button
