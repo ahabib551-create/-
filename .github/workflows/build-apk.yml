@@ -1,0 +1,109 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "android-apk"
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install web dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Build web assets for Android
+        env:
+          VITE_BASE: "./"
+        run: |
+          npm run build
+          rm -rf dist/assets/aistudio
+
+      - name: Initialize Capacitor Android project
+        run: |
+          npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.ahmedhabib.nabdalaql",
+            "appName": "نبض العقل",
+            "webDir": "dist",
+            "android": {
+              "backgroundColor": "#0E1420"
+            }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply app icon and dark theme colors
+        run: |
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null
+          fi
+          RES="android/app/src/main/res"
+          for spec in "mipmap-mdpi:48:108" "mipmap-hdpi:72:162" "mipmap-xhdpi:96:216" "mipmap-xxhdpi:144:324" "mipmap-xxxhdpi:192:432"; do
+            DIR="${spec%%:*}"
+            REST="${spec#*:}"
+            SIZE="${REST%%:*}"
+            FG="${REST#*:}"
+            mkdir -p "$RES/$DIR"
+            convert public/pwa-512x512.png -resize "${SIZE}x${SIZE}" "$RES/$DIR/ic_launcher.png"
+            convert public/pwa-512x512.png -resize "${SIZE}x${SIZE}" "$RES/$DIR/ic_launcher_round.png"
+            convert -size "${FG}x${FG}" xc:'#0E1420' \( public/pwa-512x512.png -resize "$((FG * 72 / 100))x$((FG * 72 / 100))" \) -gravity center -composite "$RES/$DIR/ic_launcher_foreground.png"
+          done
+          if [ -f "$RES/values/ic_launcher_background.xml" ]; then
+            cat > "$RES/values/ic_launcher_background.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_launcher_background">#0E1420</color>
+          </resources>
+          EOF
+          fi
+
+      - name: Build Android debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../nabd-al-aql.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: nabd-al-aql.apk
+          path: nabd-al-aql.apk
+          archive: false
+          if-no-files-found: error
+
+      - name: Write download instructions
+        run: |
+          echo "### تم بناء ملف APK بنجاح — nabd-al-aql.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "1. نزّل ملف **nabd-al-aql.apk** مباشرةً من قسم **Artifacts** بالأسفل." >> "$GITHUB_STEP_SUMMARY"
+          echo "2. اضغط على الملف لتنصيب لعبة **نبض العقل** فورًا على هاتفك الأندرويد." >> "$GITHUB_STEP_SUMMARY"
