@@ -1,0 +1,153 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ios-ipa"
+  cancel-in-progress: true
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Install web dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Build web assets for iOS
+        env:
+          VITE_BASE: "./"
+        run: |
+          npm run build
+          rm -rf dist/assets/aistudio
+
+      - name: Initialize Capacitor iOS project
+        run: |
+          npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.ahmedhabib.nabdalaql",
+            "appName": "نبض العقل",
+            "webDir": "dist",
+            "ios": {
+              "backgroundColor": "#0E1420",
+              "contentInset": "never"
+            }
+          }
+          EOF
+          npx cap add ios
+          npx cap sync ios
+          if [ -f ios/App/Podfile ] && [ ! -d ios/App/Pods ]; then
+            (cd ios/App && pod install)
+          fi
+
+      - name: Apply iOS app icon and metadata
+        run: |
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          # Flatten icon onto opaque JPEG first so iOS receives a 24-bit 1024x1024 PNG with no alpha channel
+          sips -s format jpeg -s formatOptions 100 -z 1024 1024 public/pwa-512x512.png --out /tmp/ios-icon.jpg >/dev/null
+          sips -s format png /tmp/ios-icon.jpg --out "$ICON_DIR/AppIcon-512@2x.png" >/dev/null
+          rm -f /tmp/ios-icon.jpg
+          cat > "$ICON_DIR/Contents.json" <<'EOF'
+          {
+            "images": [
+              {
+                "filename": "AppIcon-512@2x.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          EOF
+
+          PLIST="ios/App/App/Info.plist"
+          if [ -f "$PLIST" ]; then
+            /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName نبض العقل" "$PLIST" 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string نبض العقل" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Set :UIStatusBarStyle UIStatusBarStyleLightContent" "$PLIST" 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :UIStatusBarStyle string UIStatusBarStyleLightContent" "$PLIST"
+            /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST" 2>/dev/null || \
+              /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST"
+          fi
+
+      - name: Build unsigned iOS app and package IPA
+        working-directory: ios/App
+        run: |
+          if [ -d App.xcworkspace ]; then
+            xcodebuild \
+              -workspace App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              DEVELOPMENT_TEAM="" \
+              build
+          else
+            xcodebuild \
+              -project App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              DEVELOPMENT_TEAM="" \
+              build
+          fi
+
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Built .app bundle not found" >&2
+            exit 1
+          fi
+
+          rm -rf Payload ../../nabd-al-aql.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -y ../../nabd-al-aql.ipa Payload >/dev/null
+          rm -rf Payload
+          ls -lh ../../nabd-al-aql.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: nabd-al-aql.ipa
+          path: nabd-al-aql.ipa
+          archive: false
+          if-no-files-found: error
+
+      - name: Write download instructions
+        run: |
+          echo "### تم بناء ملف iOS IPA بنجاح — nabd-al-aql.ipa" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "1. نزّل ملف **nabd-al-aql.ipa** مباشرةً من قسم **Artifacts** بالأسفل." >> "$GITHUB_STEP_SUMMARY"
+          echo "2. نظرًا لأن الملف غير موقّع من Apple، ثبّته على الآيفون باستخدام **Sideloadly** أو **AltStore** أو **SideStore** بحساب Apple ID العادي (أو **TrollStore** إن كان جهازك يدعمه)." >> "$GITHUB_STEP_SUMMARY"
+          echo "3. بديل أسهل دون كمبيوتر: افتح اللعبة في متصفح **Safari** ← **المشاركة** ← **إضافة إلى الشاشة الرئيسية**." >> "$GITHUB_STEP_SUMMARY"

@@ -24,7 +24,9 @@
 2. اضغط على زر **«تثبيت على الهاتف»** داخل اللعبة (أو من قائمة المتصفح: **تثبيت التطبيق / الإضافة إلى الشاشة الرئيسية**).
 3. ستظهر أيقونة **نبض العقل** على الشاشة الرئيسية وتعمل كتطبيق مستقل دون إنترنت.
 
-> **تحويل إلى ملف APK تلقائيًا:** يضم المشروع ملف `.github/workflows/build-apk.yml` الذي يبني ملف **`nabd-al-aql.apk`** جاهزًا للتنصيب المباشر على أندرويد عند كل رفع إلى GitHub. نزّله من تبويب **Actions ← Build Android APK ← Artifacts**.
+> **تحويل إلى ملف APK (أندرويد) تلقائيًا:** يضم المشروع ملف `.github/workflows/build-apk.yml` الذي يبني ملف **`nabd-al-aql.apk`** جاهزًا للتنصيب المباشر على أندرويد عند كل رفع إلى GitHub. نزّله من تبويب **Actions ← Build Android APK ← Artifacts**.
+>
+> **تحويل إلى ملف IPA (آيفون iOS) تلقائيًا:** يضم المشروع ملف `.github/workflows/build-ipa.yml` الذي يبني ملف **`nabd-al-aql.ipa`** (غير موقّع) لنظام iOS. نزّله من تبويب **Actions ← Build iOS IPA ← Artifacts** وثبّته عبر **Sideloadly** أو **AltStore** أو **SideStore** (أو **TrollStore**).
 
 ## النشر التلقائي عبر GitHub Actions
 يحتوي المشروع على ملف `.github/workflows/deploy.yml` جاهز للبناء والنشر التلقائي على **GitHub Pages**:
