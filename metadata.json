@@ -1,0 +1,6 @@
+{
+  "name": "نبض العقل",
+  "description": "لعبة ذكاء وسرعة عربية بنظام مراحل متعددة مصممة للهواتف والأجهزة الذكية مع دعم اللعب دون اتصال.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
