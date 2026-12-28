@@ -26,7 +26,10 @@
 
 > **تحويل إلى ملف APK (أندرويد) تلقائيًا:** يضم المشروع ملف `.github/workflows/build-apk.yml` الذي يبني ملف **`nabd-al-aql.apk`** جاهزًا للتنصيب المباشر على أندرويد عند كل رفع إلى GitHub. نزّله من تبويب **Actions ← Build Android APK ← Artifacts**.
 >
-> **تحويل إلى ملف IPA (آيفون iOS) تلقائيًا:** يضم المشروع ملف `.github/workflows/build-ipa.yml` الذي يبني ملف **`nabd-al-aql.ipa`** (غير موقّع) لنظام iOS. نزّله من تبويب **Actions ← Build iOS IPA ← Artifacts** وثبّته عبر **Sideloadly** أو **AltStore** أو **SideStore** (أو **TrollStore**).
+> **تحويل إلى ملف IPA (آيفون iOS):**
+> - **الطريقة الموصى بها (Codemagic — مجاني وسريع):** يضم المشروع ملف `codemagic.yaml` جاهزًا لبناء **`nabd-al-aql.ipa`** على أجهزة **Mac mini M2** (250 دقيقة مجانية شهريًا، ويدعم المستودعات الخاصة). سجّل الدخول إلى [codemagic.io](https://codemagic.io) بحساب GitHub، اختر المستودع، واضغط **Start new build**.
+> - **عبر GitHub Actions (يدويًا):** ملف `.github/workflows/build-ipa.yml` متاح للتشغيل اليدوي من تبويب **Actions ← Build iOS IPA ← Run workflow** مع إمكانية اختيار نوع سيرفر macOS عند توفر السعة لدى GitHub.
+> - لأن ملف `.ipa` غير موقّع، ثبّته على الآيفون عبر **Sideloadly** أو **AltStore** أو **SideStore** (أو **TrollStore**).
 
 ## النشر التلقائي عبر GitHub Actions
 يحتوي المشروع على ملف `.github/workflows/deploy.yml` جاهز للبناء والنشر التلقائي على **GitHub Pages**:

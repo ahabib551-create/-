@@ -1,0 +1,123 @@
+workflows:
+  ios-ipa:
+    name: Build iOS IPA (Nabd Al-Aql)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install web dependencies
+        script: |
+          if [ -f package-lock.json ]; then
+            npm ci --prefer-offline --no-audit --no-fund
+          else
+            npm install --prefer-offline --no-audit --no-fund
+          fi
+
+      - name: Build web assets for iOS
+        script: |
+          VITE_BASE="./" npm run build
+          rm -rf dist/assets/aistudio
+
+      - name: Initialize Capacitor iOS project
+        script: |
+          npm install --no-save --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.ahmedhabib.nabdalaql",
+            "appName": "نبض العقل",
+            "webDir": "dist",
+            "ios": {
+              "backgroundColor": "#0E1420",
+              "contentInset": "never"
+            }
+          }
+          EOF
+          npx cap add ios
+          npx cap sync ios
+          if [ -f ios/App/Podfile ] && [ ! -d ios/App/Pods ]; then
+            (cd ios/App && pod install)
+          fi
+
+      - name: Apply iOS app icon and Arabic metadata
+        script: |
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          sips -s format jpeg -s formatOptions 100 -z 1024 1024 public/pwa-512x512.png --out /tmp/ios-icon.jpg >/dev/null
+          sips -s format png /tmp/ios-icon.jpg --out "$ICON_DIR/AppIcon-512@2x.png" >/dev/null
+          rm -f /tmp/ios-icon.jpg
+          cat > "$ICON_DIR/Contents.json" <<'EOF'
+          {
+            "images": [
+              {
+                "filename": "AppIcon-512@2x.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          EOF
+
+          PLIST="ios/App/App/Info.plist"
+          if [ -f "$PLIST" ]; then
+            python3 - "$PLIST" <<'PY'
+          import plistlib, sys
+          path = sys.argv[1]
+          with open(path, "rb") as f:
+              data = plistlib.load(f)
+          data["CFBundleDisplayName"] = "نبض العقل"
+          data["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
+          data["ITSAppUsesNonExemptEncryption"] = False
+          with open(path, "wb") as f:
+              plistlib.dump(data, f)
+          PY
+          fi
+
+      - name: Build unsigned iOS app and package IPA
+        script: |
+          cd ios/App
+          BUILD_ARGS=(
+            -scheme App
+            -configuration Release
+            -sdk iphoneos
+            -destination 'generic/platform=iOS'
+            -derivedDataPath build
+            -quiet
+            ARCHS=arm64
+            ONLY_ACTIVE_ARCH=NO
+            COMPILER_INDEX_STORE_ENABLE=NO
+            DEBUG_INFORMATION_FORMAT=dwarf
+            ENABLE_BITCODE=NO
+            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGN_IDENTITY=""
+            DEVELOPMENT_TEAM=""
+            build
+          )
+          if [ -d App.xcworkspace ]; then
+            xcodebuild -workspace App.xcworkspace "${BUILD_ARGS[@]}"
+          else
+            xcodebuild -project App.xcodeproj "${BUILD_ARGS[@]}"
+          fi
+
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Built .app bundle not found" >&2
+            exit 1
+          fi
+
+          rm -rf Payload ../../nabd-al-aql.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -y ../../nabd-al-aql.ipa Payload >/dev/null
+          rm -rf Payload
+          ls -lh ../../nabd-al-aql.ipa
+
+    artifacts:
+      - nabd-al-aql.ipa
