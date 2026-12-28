@@ -23,9 +23,35 @@ export default defineConfig(() => {
           theme_color: '#0E1420',
           background_color: '#0E1420',
           display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
           orientation: 'portrait',
+          categories: ['games', 'puzzle', 'entertainment'],
+          prefer_related_applications: false,
           start_url: '/',
           scope: '/',
+          shortcuts: [
+            {
+              name: 'متابعة اللعب',
+              short_name: 'لعب',
+              description: 'ابدأ أحدث مرحلة مفتوحة فورًا',
+              url: '/?mode=play',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'اختيار المراحل',
+              short_name: 'المراحل',
+              description: 'استعرض جميع المراحل والتقدّم',
+              url: '/?mode=levels',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+            {
+              name: 'التحدي اللانهائي',
+              short_name: 'لا نهائي',
+              description: 'اختبر سرعتك بلا سقف',
+              url: '/?mode=endless',
+              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+            },
+          ],
           icons: [
             {
               src: '/pwa-192x192.png',

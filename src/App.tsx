@@ -19,6 +19,25 @@ export default function App() {
 
   useEffect(() => {
     registerSW({ immediate: true });
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    if (mode === 'levels') {
+      setScreen('LEVELS');
+    } else if (mode === 'endless') {
+      setIsEndless(true);
+      setArenaKey((k) => k + 1);
+      setScreen('PLAYING');
+    } else if (mode === 'play') {
+      const nextId = Math.min(save.unlockedLevel, LEVELS.length);
+      setActiveLevelId(nextId);
+      setIsEndless(false);
+      setArenaKey((k) => k + 1);
+      setScreen('PLAYING');
+    }
+    if (mode) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
   }, []);
 
   useEffect(() => {
