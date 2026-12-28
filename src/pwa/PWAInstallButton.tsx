@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Smartphone, WifiOff, X } from 'lucide-react';
+import { Download, PlusSquare, Share, Smartphone, WifiOff, X } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from './usePWAInstall';
 
 interface PWAInstallButtonProps {
@@ -65,10 +65,27 @@ export function PWAInstallButton({ variant = 'compact' }: PWAInstallButtonProps)
             </div>
 
             {isIOS ? (
-              <ol className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#CBD5E1]">
-                <li>1. اضغط على زر المشاركة في شريط Safari.</li>
-                <li>2. مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية».</li>
-                <li>3. اضغط «إضافة» لتشغيل اللعبة بملء الشاشة دون إنترنت.</li>
+              <ol className="mt-4 space-y-3 text-sm leading-relaxed text-[#CBD5E1]">
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#38BDF8]/15 text-xs font-bold text-[#38BDF8]">1</span>
+                  <span>افتح اللعبة عبر متصفح <strong className="text-white">Safari</strong> على الآيفون.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#38BDF8]/15 text-xs font-bold text-[#38BDF8]">2</span>
+                  <span>
+                    اضغط على زر المشاركة{' '}
+                    <Share className="inline h-4 w-4 align-text-bottom text-[#38BDF8]" aria-hidden="true" />{' '}
+                    أسفل الشاشة.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#38BDF8]/15 text-xs font-bold text-[#38BDF8]">3</span>
+                  <span>
+                    اختر <strong className="text-white">«إضافة إلى الشاشة الرئيسية»</strong>{' '}
+                    <PlusSquare className="inline h-4 w-4 align-text-bottom text-[#F59E0B]" aria-hidden="true" />{' '}
+                    ثم <strong className="text-white">«إضافة»</strong> لتلعب بملء الشاشة دون إنترنت.
+                  </span>
+                </li>
               </ol>
             ) : (
               <ol className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#CBD5E1]">
@@ -97,7 +114,7 @@ export function OfflineNotice() {
   if (isOnline) return null;
 
   return (
-    <div className="fixed top-14 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#182235] px-3.5 py-2 text-xs font-medium text-[#FDE68A] shadow-lg whitespace-nowrap">
+    <div className="fixed top-[calc(env(safe-area-inset-top,0px)+3.5rem)] left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg border border-[#F59E0B]/40 bg-[#182235] px-3.5 py-2 text-xs font-medium text-[#FDE68A] shadow-lg whitespace-nowrap">
       <WifiOff className="h-3.5 w-3.5 shrink-0" />
       <span>وضع عدم الاتصال — اللعب متاح بالكامل</span>
     </div>

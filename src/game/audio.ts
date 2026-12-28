@@ -13,6 +13,23 @@ function getAudioContext(): AudioContext | null {
   return audioCtx;
 }
 
+export function unlockAudio(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+  } catch {
+    // Ignore audio unlock errors on restricted browsers
+  }
+}
+
 function playTone(
   frequency: number,
   durationSec: number,

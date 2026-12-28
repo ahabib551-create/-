@@ -6,6 +6,7 @@ import { HomeView } from './components/HomeView';
 import { LevelsView } from './components/LevelsView';
 import { SettingsView, StatsView } from './components/StatsAndSettingsView';
 import { getEndlessLevelConfig, getLevelById, LEVELS } from './game/levels';
+import { unlockAudio } from './game/audio';
 import { applyRunToSave, createDefaultSave, loadSave, persistSave } from './game/storage';
 import type { AppScreen, GameSettings, PlayerSave, RunSummary } from './game/types';
 import { OfflineNotice, PWAInstallButton } from './pwa/PWAInstallButton';
@@ -38,6 +39,19 @@ export default function App() {
     if (mode) {
       window.history.replaceState({}, '', window.location.pathname);
     }
+
+    const handleFirstGesture = () => {
+      unlockAudio();
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('touchstart', handleFirstGesture);
+    };
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true, once: true });
+    window.addEventListener('touchstart', handleFirstGesture, { passive: true, once: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('touchstart', handleFirstGesture);
+    };
   }, []);
 
   useEffect(() => {
@@ -92,7 +106,7 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0E1420] text-[#F1F5F9] flex flex-col">
+    <div className="min-h-dvh bg-[#0E1420] text-[#F1F5F9] flex flex-col">
       <OfflineNotice />
 
       {/* Clean Compact Top Header (52px) — hides extra chrome during active play */}

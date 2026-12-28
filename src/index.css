@@ -13,7 +13,10 @@
     color: #F1F5F9;
     font-family: "Tajawal", system-ui, sans-serif;
     overscroll-behavior: none;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
     user-select: none;
   }
 
