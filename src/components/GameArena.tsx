@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Brain,
   Calculator,
   Check,
+  Compass,
+  Equal,
   Eye,
   Heart,
   Palette,
   Pause,
   Play,
   RotateCcw,
+  Scale,
   Star,
   Type,
   X,
@@ -28,6 +34,7 @@ import {
 import { getEndlessLevelConfig, getRoundTimeLimit, MODE_DESCRIPTIONS, MODE_LABELS } from '../game/levels';
 import { generatePuzzle } from '../game/puzzleGenerator';
 import type {
+  ArrowDirection,
   GameSettings,
   LevelDef,
   Puzzle,
@@ -53,6 +60,22 @@ const PUZZLE_META: Record<PuzzleKind, { label: string; icon: typeof Calculator }
   stroop: { label: 'فخ الألوان', icon: Palette },
   memory: { label: 'ذاكرة النمط', icon: Brain },
   logic: { label: 'منطق وملاحظة', icon: Eye },
+  compare: { label: 'المقارنة الخاطفة', icon: Scale },
+  direction: { label: 'الأسهم الخاطفة', icon: Compass },
+};
+
+const DIR_ROTATION: Record<ArrowDirection, number> = {
+  up: 0,
+  right: 90,
+  down: 180,
+  left: 270,
+};
+
+const DIR_LABEL: Record<ArrowDirection, string> = {
+  up: 'أعلى',
+  right: 'يمين',
+  left: 'يسار',
+  down: 'أسفل',
 };
 
 export function GameArena({
@@ -407,8 +430,26 @@ export function GameArena({
       }
       if (roundState !== 'ANSWERING' || !puzzle || puzzle.kind === 'memory') return;
       if (puzzle.kind === 'logic' && puzzle.subType === 'odd') return;
+      if (puzzle.kind === 'direction') {
+        const keyMap: Record<string, ArrowDirection> = {
+          ArrowUp: 'up',
+          ArrowRight: 'right',
+          ArrowLeft: 'left',
+          ArrowDown: 'down',
+        };
+        const dir = keyMap[e.key];
+        if (dir) {
+          e.preventDefault();
+          const dirIdx = puzzle.options.indexOf(dir);
+          if (dirIdx !== -1) {
+            playTap(settings.soundEnabled);
+            handleChoice(dirIdx);
+          }
+          return;
+        }
+      }
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
-      if (idx !== -1) {
+      if (idx !== -1 && !(puzzle.kind === 'compare' && idx > 2)) {
         e.preventDefault();
         playTap(settings.soundEnabled);
         handleChoice(idx);
@@ -951,6 +992,192 @@ export function GameArena({
                   })}
                 </div>
               </div>
+            )}
+
+            {/* COMPARE PUZZLE */}
+            {puzzle.kind === 'compare' && (
+              <>
+                <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#182235] px-4 py-10 text-center">
+                  <p className="text-sm font-bold text-[#CBD5E1]">{puzzle.prompt}</p>
+                  <div className="mt-7 grid w-full max-w-md grid-cols-2 gap-3.5 sm:gap-4">
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-[#38BDF8]/30 bg-[#0E1420]/80 px-3 py-6">
+                      <span className="text-[11px] font-medium text-[#38BDF8]">اليمين</span>
+                      <span dir="ltr" className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-white tabular-nums">
+                        {puzzle.rightExpr}
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-[#F59E0B]/30 bg-[#0E1420]/80 px-3 py-6">
+                      <span className="text-[11px] font-medium text-[#F59E0B]">اليسار</span>
+                      <span dir="ltr" className="mt-2 font-mono text-2xl sm:text-3xl font-bold text-white tabular-nums">
+                        {puzzle.leftExpr}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { idx: 0, label: 'اليمين أكبر', icon: ArrowRight },
+                    { idx: 1, label: 'متساويان', icon: Equal },
+                    { idx: 2, label: 'اليسار أكبر', icon: ArrowLeft },
+                  ].map(({ idx, label, icon: BtnIcon }) => {
+                    const isPickedWrong = wrongIndex === idx;
+                    const isCorrectReveal = roundState === 'FEEDBACK' && idx === puzzle.correctIndex;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={roundState !== 'ANSWERING'}
+                        onClick={() => handleChoice(idx)}
+                        className={`tile-press flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 text-xs sm:text-sm font-extrabold cursor-pointer ${
+                          isCorrectReveal
+                            ? 'border-[#34D399] bg-[#10B981]/20 text-[#6EE7B7] shadow-[0_4px_0_#047857]'
+                            : isPickedWrong
+                            ? 'border-[#FB7185] bg-[#F43F5E]/20 text-[#FDA4AF] shadow-[0_4px_0_#9F1239]'
+                            : 'border-white/12 bg-[#1D2A42] text-white shadow-[0_4px_0_#090E18] hover:bg-[#243452]'
+                        }`}
+                      >
+                        {isCorrectReveal ? (
+                          <Check className="h-6 w-6" />
+                        ) : isPickedWrong ? (
+                          <X className="h-6 w-6" />
+                        ) : (
+                          <BtnIcon className="h-5 w-5 text-[#38BDF8]" />
+                        )}
+                        <span className="whitespace-nowrap">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {/* DIRECTION REFLEX PUZZLE */}
+            {puzzle.kind === 'direction' && (
+              <>
+                <div className="flex flex-1 flex-col items-center justify-center rounded-3xl border border-white/10 bg-[#182235] px-5 py-8 text-center">
+                  <div
+                    className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${
+                      puzzle.rule === 'same'
+                        ? 'border-[#34D399]/40 bg-[#34D399]/12 text-[#6EE7B7]'
+                        : 'border-[#FB7185]/40 bg-[#FB7185]/12 text-[#FDA4AF]'
+                    }`}
+                  >
+                    <Compass className="h-4 w-4" />
+                    <span>{puzzle.rule === 'same' ? 'نفس الاتجاه' : 'عكس الاتجاه'}</span>
+                  </div>
+
+                  <div className="mt-6 flex h-28 w-28 items-center justify-center rounded-3xl border border-white/10 bg-[#0E1420]/80 shadow-inner">
+                    <ShapeIcon
+                      shape="arrow"
+                      rotation={DIR_ROTATION[puzzle.shownDirection]}
+                      color={puzzle.accentHex}
+                      size={68}
+                    />
+                  </div>
+                </div>
+
+                {/* Tactile 4-way D-Pad tailored for Android thumbs */}
+                <div className="mx-auto grid w-full max-w-[280px] grid-cols-3 gap-2.5">
+                  <div />
+                  {(() => {
+                    const idx = puzzle.options.indexOf('up');
+                    const isPickedWrong = wrongIndex === idx;
+                    const isCorrectReveal = roundState === 'FEEDBACK' && idx === puzzle.correctIndex;
+                    return (
+                      <button
+                        type="button"
+                        disabled={roundState !== 'ANSWERING'}
+                        onClick={() => handleChoice(idx)}
+                        aria-label={DIR_LABEL.up}
+                        className={`tile-press flex h-[64px] items-center justify-center rounded-2xl border cursor-pointer ${
+                          isCorrectReveal
+                            ? 'border-[#34D399] bg-[#10B981]/20 text-[#6EE7B7] shadow-[0_4px_0_#047857]'
+                            : isPickedWrong
+                            ? 'border-[#FB7185] bg-[#F43F5E]/20 text-[#FDA4AF] shadow-[0_4px_0_#9F1239]'
+                            : 'border-white/12 bg-[#1D2A42] text-white shadow-[0_4px_0_#090E18] hover:bg-[#243452]'
+                        }`}
+                      >
+                        <ArrowUp className="h-7 w-7 stroke-[2.5]" />
+                      </button>
+                    );
+                  })()}
+                  <div />
+
+                  {(() => {
+                    const idx = puzzle.options.indexOf('right');
+                    const isPickedWrong = wrongIndex === idx;
+                    const isCorrectReveal = roundState === 'FEEDBACK' && idx === puzzle.correctIndex;
+                    return (
+                      <button
+                        type="button"
+                        disabled={roundState !== 'ANSWERING'}
+                        onClick={() => handleChoice(idx)}
+                        aria-label={DIR_LABEL.right}
+                        className={`tile-press flex h-[64px] items-center justify-center rounded-2xl border cursor-pointer ${
+                          isCorrectReveal
+                            ? 'border-[#34D399] bg-[#10B981]/20 text-[#6EE7B7] shadow-[0_4px_0_#047857]'
+                            : isPickedWrong
+                            ? 'border-[#FB7185] bg-[#F43F5E]/20 text-[#FDA4AF] shadow-[0_4px_0_#9F1239]'
+                            : 'border-white/12 bg-[#1D2A42] text-white shadow-[0_4px_0_#090E18] hover:bg-[#243452]'
+                        }`}
+                      >
+                        <ArrowRight className="h-7 w-7 stroke-[2.5]" />
+                      </button>
+                    );
+                  })()}
+                  <div className="flex h-[64px] items-center justify-center rounded-2xl border border-white/5 bg-[#0E1420]/40">
+                    <Compass className="h-5 w-5 text-white/20" />
+                  </div>
+                  {(() => {
+                    const idx = puzzle.options.indexOf('left');
+                    const isPickedWrong = wrongIndex === idx;
+                    const isCorrectReveal = roundState === 'FEEDBACK' && idx === puzzle.correctIndex;
+                    return (
+                      <button
+                        type="button"
+                        disabled={roundState !== 'ANSWERING'}
+                        onClick={() => handleChoice(idx)}
+                        aria-label={DIR_LABEL.left}
+                        className={`tile-press flex h-[64px] items-center justify-center rounded-2xl border cursor-pointer ${
+                          isCorrectReveal
+                            ? 'border-[#34D399] bg-[#10B981]/20 text-[#6EE7B7] shadow-[0_4px_0_#047857]'
+                            : isPickedWrong
+                            ? 'border-[#FB7185] bg-[#F43F5E]/20 text-[#FDA4AF] shadow-[0_4px_0_#9F1239]'
+                            : 'border-white/12 bg-[#1D2A42] text-white shadow-[0_4px_0_#090E18] hover:bg-[#243452]'
+                        }`}
+                      >
+                        <ArrowLeft className="h-7 w-7 stroke-[2.5]" />
+                      </button>
+                    );
+                  })()}
+
+                  <div />
+                  {(() => {
+                    const idx = puzzle.options.indexOf('down');
+                    const isPickedWrong = wrongIndex === idx;
+                    const isCorrectReveal = roundState === 'FEEDBACK' && idx === puzzle.correctIndex;
+                    return (
+                      <button
+                        type="button"
+                        disabled={roundState !== 'ANSWERING'}
+                        onClick={() => handleChoice(idx)}
+                        aria-label={DIR_LABEL.down}
+                        className={`tile-press flex h-[64px] items-center justify-center rounded-2xl border cursor-pointer ${
+                          isCorrectReveal
+                            ? 'border-[#34D399] bg-[#10B981]/20 text-[#6EE7B7] shadow-[0_4px_0_#047857]'
+                            : isPickedWrong
+                            ? 'border-[#FB7185] bg-[#F43F5E]/20 text-[#FDA4AF] shadow-[0_4px_0_#9F1239]'
+                            : 'border-white/12 bg-[#1D2A42] text-white shadow-[0_4px_0_#090E18] hover:bg-[#243452]'
+                        }`}
+                      >
+                        <ArrowDown className="h-7 w-7 stroke-[2.5]" />
+                      </button>
+                    );
+                  })()}
+                  <div />
+                </div>
+              </>
             )}
           </div>
         )}

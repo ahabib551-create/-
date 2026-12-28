@@ -3,11 +3,13 @@ import {
   Brain,
   Calculator,
   Check,
+  Compass,
   Eye,
   Infinity as InfinityIcon,
   Lock,
   Palette,
   Play,
+  Scale,
   Star,
   Zap,
 } from 'lucide-react';
@@ -26,6 +28,8 @@ const MODE_ICONS: Record<LevelDef['mode'], typeof Zap> = {
   stroop: Palette,
   memory: Brain,
   logic: Eye,
+  compare: Scale,
+  direction: Compass,
   hybrid: Zap,
 };
 
@@ -52,7 +56,9 @@ function DifficultyMeter({ tier, label, active }: { tier: number; label: string;
 }
 
 export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewProps) {
-  const [worldFilter, setWorldFilter] = useState<number | 'all'>('all');
+  const currentLevelDef = getLevelById(Math.min(save.unlockedLevel, LEVELS.length));
+  // Default to the player's current active world so 100 levels stay super fast & uncluttered on Android
+  const [worldFilter, setWorldFilter] = useState<number | 'all'>(currentLevelDef.worldId);
 
   const totalStars = getTotalStars(save);
   const maxStars = LEVELS.length * 3;
@@ -68,13 +74,13 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
   const visibleWorlds = worldFilter === 'all' ? WORLDS : WORLDS.filter((w) => w.id === worldFilter);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-5 sm:px-6 lg:pb-12 lg:pt-8">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-5 sm:px-6 lg:pb-12 lg:pt-8">
       {/* Page Title & Endless Button */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">اختيار المراحل والتقدم</h1>
           <p className="mt-1 text-sm text-[#94A3B8]">
-            {LEVELS.length} مرحلة متدرجة عبر {WORLDS.length} عوالم · تزداد الصعوبة والسرعة مع كل تقدّم.
+            {LEVELS.length} مرحلة متدرجة عبر {WORLDS.length} عوالم · 6 أنماط ذكاء وسرعة.
           </p>
         </div>
 
@@ -113,7 +119,7 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#0E1420]">
               <div
                 className="h-full rounded-full bg-gradient-to-l from-[#F59E0B] to-[#38BDF8] transition-all duration-300"
-                style={{ width: `${Math.max(4, rankProgressPct)}%` }}
+                style={{ width: `${Math.max(completedCount > 0 ? 3 : 0, rankProgressPct)}%` }}
               />
             </div>
             <div className="mt-2 flex items-center justify-between text-xs text-[#94A3B8] tabular-nums">
@@ -144,46 +150,54 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
             className="tile-press mt-1 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-4 text-sm font-extrabold text-[#0E1420] shadow-[0_3px_0_#B45309] hover:bg-[#FBBF24] whitespace-nowrap cursor-pointer"
           >
             <Play className="h-4 w-4 fill-current shrink-0" />
-            <span>{completedCount === LEVELS.length ? 'إعادة المرحلة النهائية' : `العب المرحلة ${nextLevel.id}`}</span>
+            <span>{completedCount === LEVELS.length ? 'إعادة المرحلة 100' : `العب المرحلة ${nextLevel.id}`}</span>
           </button>
         </div>
       </div>
 
-      {/* World Filter Segmented Controls */}
-      <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1">
-        <button
-          type="button"
-          onClick={() => setWorldFilter('all')}
-          className={`min-h-[40px] rounded-xl px-4 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-            worldFilter === 'all'
-              ? 'bg-[#F59E0B] text-[#0E1420]'
-              : 'border border-white/10 bg-[#182235] text-[#CBD5E1] hover:text-white'
-          }`}
-        >
-          الكل ({LEVELS.length})
-        </button>
+      {/* Scrollable World Selector Tabs (10 Worlds + All) */}
+      <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-2">
         {WORLDS.map((w) => {
           const wDone = w.levelIds.filter((id) => save.levels[id]?.completed).length;
+          const wUnlocked = w.levelIds[0] <= save.unlockedLevel;
           const active = worldFilter === w.id;
           return (
             <button
               key={w.id}
               type="button"
               onClick={() => setWorldFilter(w.id)}
-              className={`min-h-[40px] rounded-xl px-4 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[44px] rounded-xl px-3.5 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
                 active
-                  ? 'bg-white text-[#0E1420]'
-                  : 'border border-white/10 bg-[#182235] text-[#CBD5E1] hover:text-white'
+                  ? 'bg-[#F59E0B] text-[#0E1420]'
+                  : wUnlocked
+                  ? 'border border-white/12 bg-[#182235] text-white hover:bg-[#1E2B42]'
+                  : 'border border-white/8 bg-[#121A29] text-[#64748B] hover:text-[#94A3B8]'
               }`}
             >
-              {w.title} ({wDone}/{w.levelIds.length})
+              {!wUnlocked && <Lock className="h-3 w-3 shrink-0" />}
+              <span>{`${w.id}. ${w.title}`}</span>
+              <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-[#0E1420]/80' : 'opacity-70'}`}>
+                {wDone}/{w.levelIds.length}
+              </span>
             </button>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => setWorldFilter('all')}
+          className={`min-h-[44px] rounded-xl px-4 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            worldFilter === 'all'
+              ? 'bg-white text-[#0E1420]'
+              : 'border border-white/12 bg-[#182235] text-[#CBD5E1] hover:text-white'
+          }`}
+        >
+          عرض الكل ({LEVELS.length})
+        </button>
       </div>
 
       {/* Progressive Worlds Grid */}
-      <div className="mt-7 space-y-10">
+      <div className="mt-6 space-y-10">
         {visibleWorlds.map((world) => {
           const levels = world.levelIds.map((id) => getLevelById(id));
           const worldStars = levels.reduce((sum, lvl) => sum + (save.levels[lvl.id]?.stars ?? 0), 0);
@@ -198,7 +212,7 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <div className="flex items-center gap-2.5 text-xs text-[#94A3B8]">
-                    <span>{`العالم ${world.id}`}</span>
+                    <span>{`العالم ${world.id} (المراحل ${levels[0].id}–${levels[levels.length - 1].id})`}</span>
                     <span aria-hidden="true">·</span>
                     <span style={{ color: worldUnlocked ? world.accent : '#64748B' }} className="font-bold">
                       {world.difficultyLabel}
@@ -226,8 +240,8 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
                 </div>
               </div>
 
-              {/* Level Cards Grid */}
-              <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+              {/* 10 Level Cards per World (2 cols mobile, 5 cols desktop) */}
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 {levels.map((lvl) => {
                   const unlocked = lvl.id <= save.unlockedLevel;
                   const progress = save.levels[lvl.id];
@@ -243,7 +257,7 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
                       type="button"
                       disabled={!unlocked}
                       onClick={() => onSelectLevel(lvl.id)}
-                      className={`tile-press flex min-h-[176px] flex-col justify-between rounded-2xl border p-4 text-right transition-colors ${
+                      className={`tile-press flex min-h-[164px] flex-col justify-between rounded-2xl border p-3.5 text-right transition-colors ${
                         !unlocked
                           ? 'border-white/5 bg-[#121A29] opacity-60 cursor-not-allowed'
                           : isCurrent
@@ -254,12 +268,12 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
                       }`}
                     >
                       {/* Top Row: Number + Status/Stars */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xl font-bold text-white tabular-nums">
+                      <div className="flex items-start justify-between gap-1.5">
+                        <div className="flex items-center gap-1">
+                          <span className="font-mono text-lg font-bold text-white tabular-nums">
                             {String(lvl.id).padStart(2, '0')}
                           </span>
-                          {completed && <Check className="h-4 w-4 text-[#34D399] stroke-[3]" aria-label="مكتملة" />}
+                          {completed && <Check className="h-3.5 w-3.5 text-[#34D399] stroke-[3]" aria-label="مكتملة" />}
                         </div>
 
                         {unlocked ? (
@@ -267,51 +281,51 @@ export function LevelsView({ save, onSelectLevel, onStartEndless }: LevelsViewPr
                             {[1, 2, 3].map((s) => (
                               <Star
                                 key={s}
-                                className={`h-3.5 w-3.5 ${
+                                className={`h-3 w-3 ${
                                   s <= stars ? 'fill-[#F59E0B] text-[#F59E0B]' : 'fill-transparent text-white/20'
                                 }`}
                               />
                             ))}
                           </div>
                         ) : (
-                          <Lock className="h-4 w-4 text-[#64748B]" aria-label="مقفلة" />
+                          <Lock className="h-3.5 w-3.5 text-[#64748B]" aria-label="مقفلة" />
                         )}
                       </div>
 
                       {/* Middle Row: Title + Mode + Difficulty Meter */}
-                      <div className="my-3">
-                        <div className="font-display text-sm font-bold text-white">{lvl.title}</div>
-                        <div className="mt-1 flex items-center gap-1.5 text-xs text-[#94A3B8]">
+                      <div className="my-2.5">
+                        <div className="font-display text-xs sm:text-sm font-bold text-white leading-snug">
+                          {lvl.title}
+                        </div>
+                        <div className="mt-1 flex items-center gap-1 text-[11px] text-[#94A3B8]">
                           <ModeIcon
                             className="h-3.5 w-3.5 shrink-0"
                             style={{ color: unlocked ? world.accent : '#64748B' }}
                           />
                           <span className="truncate">{MODE_LABELS[lvl.mode]}</span>
                         </div>
-                        <div className="mt-2.5">
+                        <div className="mt-2">
                           <DifficultyMeter tier={lvl.tier} label={lvl.difficultyLabel} active={unlocked} />
                         </div>
                       </div>
 
                       {/* Bottom Row: Time Ramp & Record or Unlock Hint */}
-                      <div className="flex items-center justify-between gap-2 border-t border-white/8 pt-2.5 text-[11px] tabular-nums">
+                      <div className="flex items-center justify-between gap-1.5 border-t border-white/8 pt-2 text-[10px] sm:text-[11px] tabular-nums">
                         {unlocked ? (
                           <>
                             <span className="text-[#94A3B8]">
-                              {lvl.timePerRound}←{endTime} ث
+                              {lvl.timePerRound}←{endTime}ث
                             </span>
                             {progress?.bestScore ? (
-                              <span className="font-mono font-bold text-[#FDE68A]">
-                                {progress.bestScore} · {progress.bestAccuracy}%
-                              </span>
+                              <span className="font-mono font-bold text-[#FDE68A]">{progress.bestScore}</span>
                             ) : isCurrent ? (
                               <span className="font-bold text-[#F59E0B]">ابدأ</span>
                             ) : (
-                              <span className="text-[#64748B]">{lvl.targetRounds} جولة</span>
+                              <span className="text-[#64748B]">{lvl.targetRounds}ج</span>
                             )}
                           </>
                         ) : (
-                          <span className="text-[#64748B]">أكمل المرحلة {lvl.id - 1}</span>
+                          <span className="text-[#64748B] truncate">أكمل {lvl.id - 1}</span>
                         )}
                       </div>
                     </button>

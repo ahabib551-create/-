@@ -2,13 +2,13 @@ import {
   ArrowLeft,
   Brain,
   Calculator,
+  Compass,
   Eye,
   Flame,
   Infinity as InfinityIcon,
   Palette,
   Play,
-  ShieldCheck,
-  Smartphone,
+  Scale,
   Star,
 } from 'lucide-react';
 import appEmblemImg from '../assets/images/app_icon_emblem_1798453293128.jpg';
@@ -16,8 +16,6 @@ import heroArenaImg from '../assets/images/hero_mind_arena_1798453293748.jpg';
 import { getLevelById, getPlayerRank, LEVELS, MODE_LABELS, WORLDS } from '../game/levels';
 import { getTotalStars } from '../game/storage';
 import type { PlayerSave } from '../game/types';
-import { PWAInstallButton } from '../pwa/PWAInstallButton';
-import { usePWAInstall } from '../pwa/usePWAInstall';
 
 interface HomeViewProps {
   save: PlayerSave;
@@ -52,17 +50,32 @@ const SKILLS = [
     sampleLevelId: 3,
   },
   {
+    icon: Scale,
+    title: 'المقارنة الخاطفة',
+    desc: 'مفاضلة سريعة بين كفتي عمليات حسابية متقاربة',
+    accent: '#FBBF24',
+    surface: 'rgba(251,191,36,0.12)',
+    sampleLevelId: 4,
+  },
+  {
     icon: Eye,
     title: 'منطق وملاحظة',
     desc: 'متواليات عددية واكتشاف الشكل المختلف بسرعة',
     accent: '#34D399',
     surface: 'rgba(52,211,153,0.12)',
-    sampleLevelId: 4,
+    sampleLevelId: 5,
+  },
+  {
+    icon: Compass,
+    title: 'الأسهم الخاطفة',
+    desc: 'اتبع اتجاه السهم أو اعكسه فورًا حسب التعليمات',
+    accent: '#2DD4BF',
+    surface: 'rgba(45,212,191,0.12)',
+    sampleLevelId: 6,
   },
 ];
 
 export function HomeView({ save, onStartLevel, onStartEndless, onOpenLevels }: HomeViewProps) {
-  const { isInstalled } = usePWAInstall();
   const nextLevelId = Math.min(save.unlockedLevel, LEVELS.length);
   const nextLevel = getLevelById(nextLevelId);
   const totalStars = getTotalStars(save);
@@ -216,42 +229,14 @@ export function HomeView({ save, onStartLevel, onStartEndless, onOpenLevels }: H
         </div>
       </div>
 
-      {/* Android Install Showcase Banner (hidden automatically when installed) */}
-      {!isInstalled && (
-        <div className="mt-6 flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-[#F59E0B]/25 bg-gradient-to-l from-[#182235] to-[#1A202E] p-5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#F59E0B]/30 bg-[#F59E0B]/10 text-[#F59E0B] shrink-0">
-              <Smartphone className="h-6 w-6" />
-            </div>
-            <div>
-              <h2 className="font-display text-base font-bold text-white">جاهزة للتنصيب على أندرويد</h2>
-              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
-                <span className="flex items-center gap-1">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#34D399]" />
-                  <span>تعمل دون إنترنت</span>
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>شاشة كاملة</span>
-                <span aria-hidden="true">·</span>
-                <span>اختصارات سريعة</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="sm:w-52 shrink-0">
-            <PWAInstallButton variant="card" />
-          </div>
-        </div>
-      )}
-
-      {/* Four Interactive Cognitive Modes Grid */}
+      {/* Six Interactive Cognitive Modes Grid */}
       <div className="mt-10">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="font-display text-xl font-bold text-white">أربعة أنماط ذكاء وسرعة</h2>
+          <h2 className="font-display text-xl font-bold text-white">ستة أنماط ذكاء وسرعة</h2>
           <span className="text-xs text-[#94A3B8]">اختر أي نمط لتجربته فورًا</span>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SKILLS.map((skill) => {
             const Icon = skill.icon;
             const unlocked = skill.sampleLevelId <= save.unlockedLevel;

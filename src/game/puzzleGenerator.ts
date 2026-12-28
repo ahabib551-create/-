@@ -1,4 +1,7 @@
 import type {
+  ArrowDirection,
+  ComparePuzzle,
+  DirectionPuzzle,
   LevelDef,
   LogicPuzzle,
   MathPuzzle,
@@ -32,6 +35,15 @@ const STROOP_COLORS: readonly StroopColorItem[] = [
   { id: 'green', name: 'أخضر', hex: '#34D399', shape: 'triangle' },
   { id: 'amber', name: 'أصفر', hex: '#FBBF24', shape: 'square' },
 ];
+
+const OPPOSITE_DIR: Record<ArrowDirection, ArrowDirection> = {
+  up: 'down',
+  down: 'up',
+  right: 'left',
+  left: 'right',
+};
+
+const DIR_COLORS = ['#38BDF8', '#F59E0B', '#34D399', '#FB7185'];
 
 export function generateMathPuzzle(tier: number): MathPuzzle {
   let expression = '';
@@ -90,24 +102,29 @@ export function generateMathPuzzle(tier: number): MathPuzzle {
       prompt = 'ما الرقم المفقود؟';
     }
   } else {
-    if (variantRoll < 0.38) {
+    if (variantRoll < 0.36) {
       const a = randInt(3, 9);
       const b = randInt(3, 8);
       const c = randInt(4, 19);
       const add = Math.random() < 0.5;
       answer = add ? a * b + c : a * b - c;
       expression = add ? `(${a} × ${b}) + ${c} = ؟` : `(${a} × ${b}) − ${c} = ؟`;
-    } else if (variantRoll < 0.7) {
+    } else if (variantRoll < 0.68) {
       const a = randInt(4, 12);
       const missing = randInt(3, 12);
       expression = `${a} × ؟ = ${a * missing}`;
       answer = missing;
       prompt = 'ما الرقم المفقود؟';
-    } else {
+    } else if (variantRoll < 0.85) {
       const divisor = randInt(4, 11);
       const quotient = randInt(5, 14);
       answer = quotient;
       expression = `${divisor * quotient} ÷ ${divisor} = ؟`;
+    } else {
+      const a = randInt(4, 11);
+      answer = a * a;
+      expression = `${a}² = ؟`;
+      prompt = 'كم يساوي مربّع العدد؟';
     }
   }
 
@@ -135,7 +152,6 @@ export function generateStroopPuzzle(tier: number): StroopPuzzle {
   const differentPool = STROOP_COLORS.filter((c) => c.id !== wordItem.id);
   const inkItem = tier <= 1 && Math.random() < 0.2 ? wordItem : pick(differentPool);
 
-  // Higher tiers switch between 'ink' and 'word' more evenly to maximize cognitive load
   const rule: 'ink' | 'word' = tier <= 1 ? (Math.random() < 0.7 ? 'ink' : 'word') : Math.random() < 0.52 ? 'ink' : 'word';
   const targetItem = rule === 'ink' ? inkItem : wordItem;
 
@@ -174,25 +190,21 @@ function generateSequencePuzzle(tier: number): LogicPuzzle {
   const patternType = tier <= 2 ? randInt(0, 2) : randInt(0, 4);
 
   if (patternType === 0) {
-    // Arithmetic progression
     const start = randInt(2, 18);
     const step = randInt(2, tier >= 3 ? 11 : 7);
     seq = [start, start + step, start + step * 2, start + step * 3];
     answer = start + step * 4;
   } else if (patternType === 1) {
-    // Geometric doubling/tripling
     const start = randInt(1, 5);
     const mult = tier >= 3 && Math.random() < 0.4 ? 3 : 2;
     seq = [start, start * mult, start * mult * mult, start * mult * mult * mult];
     answer = start * Math.pow(mult, 4);
   } else if (patternType === 2) {
-    // Descending arithmetic
     const step = randInt(3, tier >= 3 ? 9 : 6);
     const start = step * 5 + randInt(4, 16);
     seq = [start, start - step, start - step * 2, start - step * 3];
     answer = start - step * 4;
   } else if (patternType === 3) {
-    // Increasing differences (+1, +2, +3, +4...)
     const start = randInt(2, 10);
     const baseStep = randInt(2, 4);
     seq = [start];
@@ -203,7 +215,6 @@ function generateSequencePuzzle(tier: number): LogicPuzzle {
     }
     answer = current + baseStep + 6;
   } else {
-    // Fibonacci-like
     const a = randInt(1, 5);
     const b = randInt(2, 6);
     seq = [a, b, a + b, a + b * 2];
@@ -249,7 +260,6 @@ function generateOddOneOutPuzzle(tier: number): LogicPuzzle {
   const baseHollow = Math.random() < 0.45;
   const baseCount = tier >= 4 && Math.random() < 0.4 ? randInt(1, 2) : 1;
 
-  // Pick a distinct single difference
   const diffMode = pick(
     baseShape === 'triangle' || baseShape === 'arrow'
       ? ['rotation', 'hollow', 'shape']
@@ -294,10 +304,111 @@ export function generateLogicPuzzle(level: LevelDef): LogicPuzzle {
   return Math.random() < 0.5 ? generateSequencePuzzle(level.tier) : generateOddOneOutPuzzle(level.tier);
 }
 
+function makeCompareExpr(tier: number): { expr: string; val: number } {
+  const roll = Math.random();
+  if (tier <= 1) {
+    if (roll < 0.55) {
+      const a = randInt(5, 22);
+      const b = randInt(3, 18);
+      return { expr: `${a} + ${b}`, val: a + b };
+    }
+    const a = randInt(14, 34);
+    const b = randInt(3, Math.min(a - 2, 16));
+    return { expr: `${a} − ${b}`, val: a - b };
+  }
+  if (tier === 2) {
+    if (roll < 0.45) {
+      const a = randInt(3, 9);
+      const b = randInt(3, 9);
+      return { expr: `${a} × ${b}`, val: a * b };
+    }
+    if (roll < 0.78) {
+      const a = randInt(12, 38);
+      const b = randInt(7, 25);
+      return { expr: `${a} + ${b}`, val: a + b };
+    }
+    const a = randInt(28, 60);
+    const b = randInt(8, 22);
+    return { expr: `${a} − ${b}`, val: a - b };
+  }
+  if (roll < 0.4) {
+    const a = randInt(4, 12);
+    const b = randInt(3, 11);
+    return { expr: `${a} × ${b}`, val: a * b };
+  }
+  if (roll < 0.7) {
+    const d = randInt(2, 8);
+    const q = randInt(5, 14);
+    return { expr: `${d * q} ÷ ${d}`, val: q };
+  }
+  const a = randInt(3, 8);
+  const b = randInt(3, 7);
+  const c = randInt(2, 12);
+  const isAdd = Math.random() < 0.5;
+  return isAdd
+    ? { expr: `(${a} × ${b}) + ${c}`, val: a * b + c }
+    : { expr: `(${a} × ${b}) − ${c}`, val: a * b - c };
+}
+
+export function generateComparePuzzle(tier: number): ComparePuzzle {
+  let right = makeCompareExpr(tier);
+  let left = makeCompareExpr(tier);
+
+  // Occasionally force an exact tie or close values so comparison stays sharp & fun
+  const forceTie = Math.random() < 0.24;
+  if (forceTie) {
+    const target = right.val;
+    if (target > 10 && Math.random() < 0.5) {
+      const split = randInt(4, target - 4);
+      left = { expr: `${split} + ${target - split}`, val: target };
+    } else {
+      const extra = randInt(4, 15);
+      left = { expr: `${target + extra} − ${extra}`, val: target };
+    }
+  } else {
+    // Re-roll if gap is too trivially huge
+    let tries = 0;
+    while (Math.abs(right.val - left.val) > (tier >= 3 ? 12 : 16) && tries < 6) {
+      left = makeCompareExpr(tier);
+      tries++;
+    }
+  }
+
+  const correctIndex: 0 | 1 | 2 =
+    right.val > left.val ? 0 : right.val === left.val ? 1 : 2;
+
+  return {
+    kind: 'compare',
+    prompt: 'أي كفة أكبر قيمة؟',
+    rightExpr: right.expr,
+    leftExpr: left.expr,
+    correctIndex,
+  };
+}
+
+export function generateDirectionPuzzle(tier: number): DirectionPuzzle {
+  const dirs: ArrowDirection[] = ['up', 'right', 'left', 'down'];
+  const shownDirection = pick(dirs);
+  const rule: 'same' | 'opposite' =
+    tier <= 1 ? (Math.random() < 0.65 ? 'same' : 'opposite') : Math.random() < 0.45 ? 'same' : 'opposite';
+  const targetDirection = rule === 'same' ? shownDirection : OPPOSITE_DIR[shownDirection];
+  const options: ArrowDirection[] = ['up', 'right', 'left', 'down'];
+
+  return {
+    kind: 'direction',
+    rule,
+    shownDirection,
+    targetDirection,
+    options,
+    correctIndex: options.indexOf(targetDirection),
+    accentHex: pick(DIR_COLORS),
+  };
+}
+
 export function generatePuzzle(level: LevelDef, lastKind?: PuzzleKind): Puzzle {
   let targetKind: PuzzleKind;
   if (level.mode === 'hybrid') {
-    const all: PuzzleKind[] = ['math', 'stroop', 'memory', 'logic'];
+    const all: PuzzleKind[] = ['math', 'stroop', 'memory', 'logic', 'compare', 'direction'];
     const pool = lastKind ? all.filter((k) => k !== lastKind) : all;
     targetKind = pick(pool);
   } else {
@@ -313,5 +424,9 @@ export function generatePuzzle(level: LevelDef, lastKind?: PuzzleKind): Puzzle {
       return generateMemoryPuzzle(level);
     case 'logic':
       return generateLogicPuzzle(level);
+    case 'compare':
+      return generateComparePuzzle(level.tier);
+    case 'direction':
+      return generateDirectionPuzzle(level.tier);
   }
 }

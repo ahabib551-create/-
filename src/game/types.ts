@@ -2,11 +2,13 @@ export type AppScreen = 'HOME' | 'LEVELS' | 'PLAYING' | 'STATS' | 'SETTINGS';
 
 export type RoundState = 'READY' | 'MEMORIZING' | 'ANSWERING' | 'FEEDBACK' | 'PAUSED' | 'VICTORY' | 'GAME_OVER';
 
-export type PuzzleKind = 'math' | 'stroop' | 'memory' | 'logic';
+export type PuzzleKind = 'math' | 'stroop' | 'memory' | 'logic' | 'compare' | 'direction';
 
 export type LevelMode = PuzzleKind | 'hybrid';
 
 export type DifficultyLabel = 'سهل' | 'متوسط' | 'متقدم' | 'صعب' | 'خاطف';
+
+export type ArrowDirection = 'up' | 'down' | 'left' | 'right';
 
 export interface WorldDef {
   id: number;
@@ -108,7 +110,33 @@ export interface LogicPuzzle {
   oddCorrectIndex?: number;
 }
 
-export type Puzzle = MathPuzzle | StroopPuzzle | MemoryPuzzle | LogicPuzzle;
+export interface ComparePuzzle {
+  kind: 'compare';
+  prompt: string;
+  rightExpr: string;
+  leftExpr: string;
+  /** 0 = right is larger, 1 = equal, 2 = left is larger */
+  correctIndex: 0 | 1 | 2;
+}
+
+export interface DirectionPuzzle {
+  kind: 'direction';
+  rule: 'same' | 'opposite';
+  shownDirection: ArrowDirection;
+  targetDirection: ArrowDirection;
+  /** Index order inside [up, right, left, down] */
+  options: ArrowDirection[];
+  correctIndex: number;
+  accentHex: string;
+}
+
+export type Puzzle =
+  | MathPuzzle
+  | StroopPuzzle
+  | MemoryPuzzle
+  | LogicPuzzle
+  | ComparePuzzle
+  | DirectionPuzzle;
 
 export interface LevelProgress {
   stars: number;

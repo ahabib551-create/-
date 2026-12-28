@@ -1,387 +1,360 @@
-import type { LevelDef, PlayerRank, WorldDef } from './types';
+import type { DifficultyLabel, LevelDef, LevelMode, PlayerRank, WorldDef } from './types';
 
-export const WORLDS: WorldDef[] = [
+export const TOTAL_LEVELS = 100;
+
+interface WorldSpec {
+  id: number;
+  title: string;
+  subtitle: string;
+  accent: string;
+  difficultyLabel: DifficultyLabel;
+  tierBase: number;
+  baseTime: number;
+  minTimeFloor: number;
+  baseRounds: number;
+  modeCycle: LevelMode[];
+  titles: string[];
+}
+
+const WORLD_SPECS: WorldSpec[] = [
   {
     id: 1,
     title: 'الإحماء والتركيز',
     subtitle: 'مدخل سلس لتنشيط الانتباه والسرعة الأساسية',
     accent: '#38BDF8',
     difficultyLabel: 'سهل',
-    levelIds: [1, 2, 3, 4, 5],
+    tierBase: 1,
+    baseTime: 9.6,
+    minTimeFloor: 7.4,
+    baseRounds: 6,
+    modeCycle: ['math', 'stroop', 'memory', 'compare', 'logic', 'direction', 'math', 'memory', 'stroop', 'hybrid'],
+    titles: [
+      'الخطوة الأولى',
+      'تمييز الألوان',
+      'وميض البداية',
+      'الميزان السريع',
+      'العين الفاحصة',
+      'سهم التركيز',
+      'جمع وطرح خاطف',
+      'ذاكرة الثلاثيات',
+      'خدعة الكلمة',
+      'بوابة الإحماء',
+    ],
   },
   {
     id: 2,
+    title: 'يقظة الأرقام',
+    subtitle: 'إيقاع أسرع في الحساب والمقارنات والأنماط',
+    accent: '#60A5FA',
+    difficultyLabel: 'سهل',
+    tierBase: 1,
+    baseTime: 8.8,
+    minTimeFloor: 6.7,
+    baseRounds: 7,
+    modeCycle: ['math', 'compare', 'logic', 'direction', 'stroop', 'memory', 'compare', 'math', 'logic', 'hybrid'],
+    titles: [
+      'شرارة الحساب',
+      'أكبر أم أصغر',
+      'الشكل الدخيل',
+      'انعكاس السهم',
+      'لون الخط',
+      'مربعات النور',
+      'معادلة في كفة',
+      'سرعة البديهة',
+      'سلسلة الأعداد',
+      'اختبار اليقظة',
+    ],
+  },
+  {
+    id: 3,
     title: 'إيقاع الذكاء',
-    subtitle: 'معادلات أوسع وتبديل ذهني متصاعد',
+    subtitle: 'معادلات ضرب ومجهول وتبديل ذهني متواصل',
     accent: '#F59E0B',
     difficultyLabel: 'متوسط',
-    levelIds: [6, 7, 8, 9, 10],
-  },
-  {
-    id: 3,
-    title: 'تحدي السرعة',
-    subtitle: 'وقت يتقلص مع كل جولة وشبكات أدق',
-    accent: '#10B981',
-    difficultyLabel: 'صعب',
-    levelIds: [11, 12, 13, 14, 15],
-  },
-  {
-    id: 4,
-    title: 'ساحة الأساتذة',
-    subtitle: 'الاختبار الأقصى للبديهة والتركيز الخاطف',
-    accent: '#FB7185',
-    difficultyLabel: 'خاطف',
-    levelIds: [16, 17, 18, 19, 20],
-  },
-];
-
-export const LEVELS: LevelDef[] = [
-  // World 1 — Easy Warmup & Focus
-  {
-    id: 1,
-    worldId: 1,
-    title: 'الخطوة الأولى',
-    subtitle: 'جمع وطرح بسيط بوتيرة مريحة',
-    mode: 'math',
-    targetRounds: 6,
-    timePerRound: 9.5,
-    timeStepDown: 0.25,
-    minTimePerRound: 7.5,
-    maxLives: 3,
-    tier: 1,
-    difficultyLabel: 'سهل',
-    starThresholds: [720, 960],
-  },
-  {
-    id: 2,
-    worldId: 1,
-    title: 'تمييز الألوان',
-    subtitle: 'اختر لون الخط أو الكلمة بتركيز',
-    mode: 'stroop',
-    targetRounds: 7,
-    timePerRound: 8.5,
-    timeStepDown: 0.2,
-    minTimePerRound: 6.8,
-    maxLives: 3,
-    tier: 1,
-    difficultyLabel: 'سهل',
-    starThresholds: [820, 1100],
-  },
-  {
-    id: 3,
-    worldId: 1,
-    title: 'وميض البداية',
-    subtitle: 'احفظ ٣ مربعات مضيئة وأعدها',
-    mode: 'memory',
-    targetRounds: 6,
-    timePerRound: 9.5,
-    timeStepDown: 0.2,
-    minTimePerRound: 7.5,
-    maxLives: 3,
-    tier: 1,
-    difficultyLabel: 'سهل',
-    memoryGridSize: 3,
-    memoryCount: 3,
-    memoryFlashSec: 1.5,
-    starThresholds: [720, 980],
+    tierBase: 2,
+    baseTime: 8.2,
+    minTimeFloor: 6.0,
+    baseRounds: 8,
+    modeCycle: ['logic', 'math', 'direction', 'memory', 'compare', 'stroop', 'math', 'logic', 'direction', 'hybrid'],
+    titles: [
+      'متواليات ذكية',
+      'الرقم المفقود',
+      'ضد الاتجاه',
+      'خريطة الذاكرة',
+      'مقارنة دقيقة',
+      'تضارب الإشارات',
+      'جداول الضرب',
+      'قراءة النمط',
+      'إشارات متقاطعة',
+      'عقدة الذكاء',
+    ],
   },
   {
     id: 4,
-    worldId: 1,
-    title: 'العين الفاحصة',
-    subtitle: 'اكتشف الشكل المختلف في شبكة ٣×٣',
-    mode: 'logic',
-    targetRounds: 7,
-    timePerRound: 8.5,
-    timeStepDown: 0.2,
-    minTimePerRound: 6.8,
-    maxLives: 3,
-    tier: 1,
-    difficultyLabel: 'سهل',
-    logicMix: 'odd',
-    starThresholds: [820, 1120],
+    title: 'سرعة المقارنة',
+    subtitle: 'مفاضلة فورية بين العمليات والتفاصيل الدقيقة',
+    accent: '#FBBF24',
+    difficultyLabel: 'متقدم',
+    tierBase: 2,
+    baseTime: 7.6,
+    minTimeFloor: 5.5,
+    baseRounds: 9,
+    modeCycle: ['compare', 'stroop', 'math', 'logic', 'memory', 'compare', 'direction', 'stroop', 'math', 'hybrid'],
+    titles: [
+      'كفة الأرقام',
+      'إرباك الألوان',
+      'قسمة سريعة',
+      'دوران الأشكال',
+      'وميض أربع خانات',
+      'المتعادلون',
+      'مسار الأسهم',
+      'ردة الفعل',
+      'حساب مضاعف',
+      'بوابة المقارنة',
+    ],
   },
   {
     id: 5,
-    worldId: 1,
-    title: 'بوابة التركيز',
-    subtitle: 'جولات مختلطة لاجتياز العالم الأول',
-    mode: 'hybrid',
-    targetRounds: 9,
-    timePerRound: 8.0,
-    timeStepDown: 0.2,
-    minTimePerRound: 6.2,
-    maxLives: 3,
-    tier: 2,
-    difficultyLabel: 'متوسط',
-    memoryGridSize: 3,
-    memoryCount: 4,
-    memoryFlashSec: 1.35,
-    logicMix: 'both',
-    starThresholds: [1100, 1480],
+    title: 'تحدي الاتجاهات',
+    subtitle: 'تبديل فوري بين المطابقة والعكس تحت الضغط',
+    accent: '#FB923C',
+    difficultyLabel: 'متقدم',
+    tierBase: 3,
+    baseTime: 7.1,
+    minTimeFloor: 5.0,
+    baseRounds: 10,
+    modeCycle: ['direction', 'memory', 'compare', 'math', 'logic', 'stroop', 'direction', 'compare', 'memory', 'hybrid'],
+    titles: [
+      'البوصلة الخاطفة',
+      'شبكة ٤×٤',
+      'سباق الكفتين',
+      'معادلات خاطفة',
+      'تسلسل تصاعدي',
+      'تذبذب الألوان',
+      'المرايا السريعة',
+      'حكم اللحظة',
+      'ذاكرة الضوء',
+      'نصف الطريق',
+    ],
   },
-
-  // World 2 — Medium Rhythm of Intelligence
   {
     id: 6,
-    worldId: 2,
-    title: 'متواليات الأرقام',
-    subtitle: 'اكتشف القاعدة الرقمية وأكمل السلسلة',
-    mode: 'logic',
-    targetRounds: 9,
-    timePerRound: 8.8,
-    timeStepDown: 0.22,
-    minTimePerRound: 6.6,
-    maxLives: 3,
-    tier: 2,
-    difficultyLabel: 'متوسط',
-    logicMix: 'sequence',
-    starThresholds: [1120, 1520],
+    title: 'الذاكرة العميقة',
+    subtitle: 'أنماط بصرية أعقد ووقت عرض أقصر',
+    accent: '#34D399',
+    difficultyLabel: 'صعب',
+    tierBase: 3,
+    baseTime: 6.7,
+    minTimeFloor: 4.7,
+    baseRounds: 10,
+    modeCycle: ['memory', 'logic', 'stroop', 'direction', 'math', 'memory', 'compare', 'logic', 'stroop', 'hybrid'],
+    titles: [
+      'عدسة الذاكرة',
+      'الفرق الخفي',
+      'سرعة الإدراك',
+      'بوصلة العكس',
+      'أقواس وعمليات',
+      'خمسة أضواء',
+      'كفتا الذكاء',
+      'لغز المتتالية',
+      'نبض الألوان',
+      'درع الذاكرة',
+    ],
   },
   {
     id: 7,
-    worldId: 2,
-    title: 'الرقم المفقود',
-    subtitle: 'ضرب ومعادلات ذات مجهول واحد',
-    mode: 'math',
-    targetRounds: 10,
-    timePerRound: 7.8,
-    timeStepDown: 0.22,
-    minTimePerRound: 5.8,
-    maxLives: 3,
-    tier: 2,
-    difficultyLabel: 'متوسط',
-    starThresholds: [1250, 1700],
+    title: 'عاصفة المنطق',
+    subtitle: 'تسلسلات مركّبة وفروقات هندسية سريعة',
+    accent: '#10B981',
+    difficultyLabel: 'صعب',
+    tierBase: 4,
+    baseTime: 6.2,
+    minTimeFloor: 4.3,
+    baseRounds: 11,
+    modeCycle: ['logic', 'compare', 'math', 'memory', 'direction', 'stroop', 'logic', 'math', 'compare', 'hybrid'],
+    titles: [
+      'شفرة الأعداد',
+      'موازنة سريعة',
+      'جبر ذهني',
+      'لمحة فولاذية',
+      'تبديل الاتجاه',
+      'فخ مزدوج',
+      'ملاحظة الصقر',
+      'ضرب وقسمة',
+      'قرار خاطف',
+      'قلب العاصفة',
+    ],
   },
   {
     id: 8,
-    worldId: 2,
-    title: 'تضارب الإشارات',
-    subtitle: 'تبديل متكرر بين اللون ومعنى الكلمة',
-    mode: 'stroop',
-    targetRounds: 10,
-    timePerRound: 6.6,
-    timeStepDown: 0.18,
-    minTimePerRound: 4.9,
-    maxLives: 3,
-    tier: 3,
-    difficultyLabel: 'متقدم',
-    starThresholds: [1280, 1750],
+    title: 'اختبار النبض',
+    subtitle: 'سرعة عالية وتنقل مفاجئ بين جميع المهارات',
+    accent: '#2DD4BF',
+    difficultyLabel: 'صعب',
+    tierBase: 4,
+    baseTime: 5.8,
+    minTimeFloor: 4.0,
+    baseRounds: 12,
+    modeCycle: ['hybrid', 'direction', 'stroop', 'math', 'memory', 'compare', 'logic', 'hybrid', 'stroop', 'hybrid'],
+    titles: [
+      'الإيقاع المزدوج',
+      'وميض الأسهم',
+      'ألوان البرق',
+      'حساب مضغوط',
+      'الذاكرة الحادة',
+      'ميزان البرق',
+      'شبكة الرموز',
+      'موجة السرعة',
+      'اختبار التوتر',
+      'بوابة النخبة',
+    ],
   },
   {
     id: 9,
-    worldId: 2,
-    title: 'شبكة الذاكرة',
-    subtitle: '٤×٤ مربعات مع زيادة التذكر',
-    mode: 'memory',
-    targetRounds: 7,
-    timePerRound: 9.5,
-    timeStepDown: 0.25,
-    minTimePerRound: 7.2,
-    maxLives: 3,
-    tier: 3,
-    difficultyLabel: 'متقدم',
-    memoryGridSize: 4,
-    memoryCount: 4,
-    memoryFlashSec: 1.4,
-    starThresholds: [900, 1260],
+    title: 'ساحة الأساتذة',
+    subtitle: 'مستويات النخبة بزمن متقلص وتركيز أقصى',
+    accent: '#FB7185',
+    difficultyLabel: 'خاطف',
+    tierBase: 5,
+    baseTime: 5.3,
+    minTimeFloor: 3.6,
+    baseRounds: 13,
+    modeCycle: ['math', 'compare', 'direction', 'memory', 'stroop', 'logic', 'hybrid', 'direction', 'compare', 'hybrid'],
+    titles: [
+      'برق الأرقام',
+      'المقارنة القصوى',
+      'إشارات النخبة',
+      'ستة مربعات',
+      'دوامة الألوان',
+      'متاهة المنطق',
+      'صراع المهارات',
+      'الرد الخاطف',
+      'دقة الأستاذ',
+      'عرش الأساتذة',
+    ],
   },
   {
     id: 10,
-    worldId: 2,
-    title: 'إيقاع مختلط',
-    subtitle: 'اختبار نهاية العالم الثاني',
-    mode: 'hybrid',
-    targetRounds: 11,
-    timePerRound: 7.0,
-    timeStepDown: 0.2,
-    minTimePerRound: 5.0,
-    maxLives: 3,
-    tier: 3,
-    difficultyLabel: 'متقدم',
-    memoryGridSize: 4,
-    memoryCount: 5,
-    memoryFlashSec: 1.3,
-    logicMix: 'both',
-    starThresholds: [1420, 1980],
-  },
-
-  // World 3 — Hard Speed Challenge
-  {
-    id: 11,
-    worldId: 3,
-    title: 'الحساب السريع',
-    subtitle: 'قسمة وأقواس بوقت متقلص',
-    mode: 'math',
-    targetRounds: 12,
-    timePerRound: 6.5,
-    timeStepDown: 0.18,
-    minTimePerRound: 4.6,
-    maxLives: 3,
-    tier: 3,
-    difficultyLabel: 'صعب',
-    starThresholds: [1580, 2180],
-  },
-  {
-    id: 12,
-    worldId: 3,
-    title: 'الملاحظة الحادة',
-    subtitle: 'فروقات دقيقة داخل شبكة ٤×٤',
-    mode: 'logic',
-    targetRounds: 12,
-    timePerRound: 6.4,
-    timeStepDown: 0.16,
-    minTimePerRound: 4.5,
-    maxLives: 3,
-    tier: 4,
-    difficultyLabel: 'صعب',
-    logicMix: 'both',
-    starThresholds: [1600, 2220],
-  },
-  {
-    id: 13,
-    worldId: 3,
-    title: 'الذاكرة الفولاذية',
-    subtitle: '٥ مربعات ووميض سريع',
-    mode: 'memory',
-    targetRounds: 8,
-    timePerRound: 8.8,
-    timeStepDown: 0.22,
-    minTimePerRound: 6.8,
-    maxLives: 3,
-    tier: 4,
-    difficultyLabel: 'صعب',
-    memoryGridSize: 4,
-    memoryCount: 5,
-    memoryFlashSec: 1.25,
-    starThresholds: [1100, 1520],
-  },
-  {
-    id: 14,
-    worldId: 3,
-    title: 'ومضة الألوان',
-    subtitle: 'لا مجال للتردد أمام الخداع البصري',
-    mode: 'stroop',
-    targetRounds: 13,
-    timePerRound: 5.2,
-    timeStepDown: 0.14,
-    minTimePerRound: 3.8,
-    maxLives: 3,
-    tier: 4,
-    difficultyLabel: 'صعب',
-    starThresholds: [1760, 2420],
-  },
-  {
-    id: 15,
-    worldId: 3,
-    title: 'عاصفة النبض',
-    subtitle: 'تحدٍ شامل قبل ساحة الأساتذة',
-    mode: 'hybrid',
-    targetRounds: 14,
-    timePerRound: 5.8,
-    timeStepDown: 0.14,
-    minTimePerRound: 4.1,
-    maxLives: 3,
-    tier: 4,
-    difficultyLabel: 'صعب',
-    memoryGridSize: 4,
-    memoryCount: 5,
-    memoryFlashSec: 1.18,
-    logicMix: 'both',
-    starThresholds: [1950, 2680],
-  },
-
-  // World 4 — Master Arena (Lightning)
-  {
-    id: 16,
-    worldId: 4,
-    title: 'برق الأرقام',
-    subtitle: 'معادلات مركّبة في ثوانٍ معدودة',
-    mode: 'math',
-    targetRounds: 14,
-    timePerRound: 5.4,
-    timeStepDown: 0.14,
-    minTimePerRound: 3.7,
-    maxLives: 3,
-    tier: 5,
+    title: 'قمة الأساطير',
+    subtitle: 'العشرة الأخيرة نحو المرحلة المئة الأسطورية',
+    accent: '#F43F5E',
     difficultyLabel: 'خاطف',
-    starThresholds: [1950, 2700],
-  },
-  {
-    id: 17,
-    worldId: 4,
-    title: 'متاهة الرموز',
-    subtitle: 'تسلسلات متقدمة وأشكال دوّارة',
-    mode: 'logic',
-    targetRounds: 14,
-    timePerRound: 5.5,
-    timeStepDown: 0.13,
-    minTimePerRound: 3.9,
-    maxLives: 3,
-    tier: 5,
-    difficultyLabel: 'خاطف',
-    logicMix: 'both',
-    starThresholds: [1950, 2720],
-  },
-  {
-    id: 18,
-    worldId: 4,
-    title: 'ذاكرة الصقر',
-    subtitle: '٦ مربعات بلمحة خاطفة جدًا',
-    mode: 'memory',
-    targetRounds: 9,
-    timePerRound: 8.2,
-    timeStepDown: 0.2,
-    minTimePerRound: 6.2,
-    maxLives: 3,
-    tier: 5,
-    difficultyLabel: 'خاطف',
-    memoryGridSize: 4,
-    memoryCount: 6,
-    memoryFlashSec: 1.1,
-    starThresholds: [1300, 1800],
-  },
-  {
-    id: 19,
-    worldId: 4,
-    title: 'انفجار التركيز',
-    subtitle: 'ألوان سريعة ومتلاحقة دون توقف',
-    mode: 'stroop',
-    targetRounds: 15,
-    timePerRound: 4.4,
-    timeStepDown: 0.09,
-    minTimePerRound: 3.3,
-    maxLives: 3,
-    tier: 5,
-    difficultyLabel: 'خاطف',
-    starThresholds: [2150, 2950],
-  },
-  {
-    id: 20,
-    worldId: 4,
-    title: 'القمة النهائية',
-    subtitle: 'اختبار النخبة الشامل بجميع المهارات',
-    mode: 'hybrid',
-    targetRounds: 16,
-    timePerRound: 5.0,
-    timeStepDown: 0.1,
-    minTimePerRound: 3.5,
-    maxLives: 3,
-    tier: 5,
-    difficultyLabel: 'خاطف',
-    memoryGridSize: 4,
-    memoryCount: 6,
-    memoryFlashSec: 1.05,
-    logicMix: 'both',
-    starThresholds: [2350, 3250],
+    tierBase: 5,
+    baseTime: 4.9,
+    minTimeFloor: 3.3,
+    baseRounds: 14,
+    modeCycle: ['hybrid', 'memory', 'stroop', 'math', 'compare', 'logic', 'direction', 'hybrid', 'hybrid', 'hybrid'],
+    titles: [
+      'العد التنازلي',
+      'ذاكرة الأسطورة',
+      'انفجار الألوان',
+      'عاصفة الحساب',
+      'حكم الثواني',
+      'عبقري الأنماط',
+      'سرعة الضوء',
+      'الاختبار قبل الأخير',
+      'عتبة المئة',
+      'تاج الأساطير',
+    ],
   },
 ];
+
+export const WORLDS: WorldDef[] = WORLD_SPECS.map((spec) => ({
+  id: spec.id,
+  title: spec.title,
+  subtitle: spec.subtitle,
+  accent: spec.accent,
+  difficultyLabel: spec.difficultyLabel,
+  levelIds: Array.from({ length: 10 }, (_, idx) => (spec.id - 1) * 10 + idx + 1),
+}));
+
+const MODE_SUBTITLES: Record<LevelMode, string> = {
+  math: 'حساب ذهني وأرقام مفقودة تحت الضغط',
+  stroop: 'لون الخط أم معنى الكلمة؟',
+  memory: 'احفظ المربعات المضيئة وأعد تشكيلها',
+  logic: 'متواليات عددية واكتشاف الشكل المختلف',
+  compare: 'حدّد القيمة الأكبر أو التساوي فورًا',
+  direction: 'اتبع السهم أو اعكسه حسب التعليمات',
+  hybrid: 'تحدٍ مختلط ينتقل بين جميع المهارات',
+};
+
+function computeDifficultyLabel(tier: number): DifficultyLabel {
+  if (tier <= 1) return 'سهل';
+  if (tier === 2) return 'متوسط';
+  if (tier === 3) return 'متقدم';
+  if (tier === 4) return 'صعب';
+  return 'خاطف';
+}
+
+export const LEVELS: LevelDef[] = WORLD_SPECS.flatMap((spec) =>
+  spec.titles.map((title, idx) => {
+    const id = (spec.id - 1) * 10 + idx + 1;
+    const mode = spec.modeCycle[idx];
+    const progressRatio = (id - 1) / (TOTAL_LEVELS - 1);
+
+    // Smoothly step tier from 1 -> 5 across all 100 levels
+    const tier = Math.min(5, Math.max(1, spec.tierBase + (idx >= 7 && spec.tierBase < 5 ? 1 : 0)));
+    const difficultyLabel = computeDifficultyLabel(tier);
+
+    // Rounds increase gradually from 6 to 18 (Level 100 climax!)
+    const isBoss = idx === 9;
+    const baseTargetRounds = spec.baseRounds + Math.floor(idx / 3) + (isBoss ? 2 : 0);
+    const targetRounds = id === 100 ? 18 : mode === 'memory' ? Math.max(5, Math.min(10, baseTargetRounds - 2)) : Math.min(16, baseTargetRounds);
+
+    // Time gently shrinks within each world and inside each stage
+    const timePerRound = Number(
+      Math.max(
+        mode === 'memory' ? 7.2 : 4.2,
+        spec.baseTime - idx * 0.08 + (mode === 'memory' ? 1.8 : 0) + (mode === 'direction' ? -0.35 : 0)
+      ).toFixed(1)
+    );
+    const minTimePerRound = Number(
+      Math.max(mode === 'memory' ? 5.6 : 3.0, Math.min(timePerRound - 0.8, spec.minTimeFloor + (mode === 'memory' ? 1.2 : 0))).toFixed(1)
+    );
+    const timeStepDown = Number(((timePerRound - minTimePerRound) / Math.max(3, targetRounds - 1)).toFixed(2));
+
+    // Memory grid progression: 3x3 early -> 4x4 from level 24 onward, 3 -> 7 tiles
+    const memoryGridSize: 3 | 4 = id >= 24 ? 4 : 3;
+    const memoryCount = Math.min(memoryGridSize === 3 ? 5 : 7, 3 + Math.floor(progressRatio * 4.5));
+    const memoryFlashSec = Number(Math.max(0.95, 1.55 - progressRatio * 0.6).toFixed(2));
+
+    // Logic mix cycles between odd-one-out, sequence, and both
+    const logicMix: 'sequence' | 'odd' | 'both' =
+      id <= 8 ? 'odd' : id <= 18 && id % 2 === 0 ? 'sequence' : 'both';
+
+    // Fair, motivating star thresholds based on targetRounds (max ~200/round on fast streaks)
+    const star2 = Math.round(targetRounds * (112 + tier * 6));
+    const star3 = Math.round(targetRounds * (148 + tier * 7));
+
+    return {
+      id,
+      worldId: spec.id,
+      title,
+      subtitle: MODE_SUBTITLES[mode],
+      mode,
+      targetRounds,
+      timePerRound,
+      timeStepDown,
+      minTimePerRound,
+      maxLives: 3,
+      tier,
+      difficultyLabel,
+      starThresholds: [star2, star3],
+      memoryGridSize,
+      memoryCount,
+      memoryFlashSec,
+      logicMix,
+    };
+  })
+);
 
 export const MODE_LABELS: Record<LevelDef['mode'], string> = {
   math: 'حساب خاطف',
   stroop: 'فخ الألوان',
   memory: 'ذاكرة النمط',
   logic: 'منطق وملاحظة',
+  compare: 'المقارنة الخاطفة',
+  direction: 'الأسهم الخاطفة',
   hybrid: 'تحدٍ مختلط',
 };
 
@@ -390,15 +363,19 @@ export const MODE_DESCRIPTIONS: Record<LevelDef['mode'], string> = {
   stroop: 'انتبه للتعليمات أعلى البطاقة: هل المطلوب لون الخط أم الكلمة المكتوبة؟',
   memory: 'احفظ المربعات المضيئة ثم انقر عليها فور اختفائها.',
   logic: 'أكمل التسلسل الرقمي أو اكتشف الشكل المختلف داخل الشبكة.',
-  hybrid: 'تنتقل الجولات تلقائيًا بين الحساب والألوان والذاكرة والمنطق.',
+  compare: 'قارن بين القيمتين يمينًا ويسارًا وحدّد الأكبر أو التساوي فورًا.',
+  direction: 'انقر السهم الموافق أو المعاكس حسب القاعدة المعروضة أعلى الشاشة.',
+  hybrid: 'تنتقل الجولات تلقائيًا بين الحساب والألوان والذاكرة والمنطق والمقارنة والأسهم.',
 };
 
 const RANK_TIERS: { title: string; minStars: number }[] = [
   { title: 'مبتدئ سريع', minStars: 0 },
-  { title: 'متحدٍ يقظ', minStars: 8 },
-  { title: 'محترف التركيز', minStars: 20 },
-  { title: 'عبقري النبض', minStars: 35 },
-  { title: 'أسطورة العقل', minStars: 50 },
+  { title: 'متحدٍ يقظ', minStars: 15 },
+  { title: 'محترف التركيز', minStars: 40 },
+  { title: 'صانع الإيقاع', minStars: 80 },
+  { title: 'عبقري النبض', minStars: 130 },
+  { title: 'سيد السرعة', minStars: 190 },
+  { title: 'أسطورة المئة', minStars: 260 },
 ];
 
 export function getPlayerRank(totalStars: number): PlayerRank {
@@ -428,10 +405,9 @@ export function getRoundTimeLimit(level: LevelDef, roundIndex: number): number {
 }
 
 export function getEndlessLevelConfig(roundNumber: number): LevelDef {
-  const tier = Math.min(5, 1 + Math.floor((roundNumber - 1) / 4));
-  const timePerRound = Math.max(3.5, 8.2 - (roundNumber - 1) * 0.22);
-  const difficultyLabel =
-    tier <= 1 ? 'سهل' : tier === 2 ? 'متوسط' : tier === 3 ? 'متقدم' : tier === 4 ? 'صعب' : 'خاطف';
+  const tier = Math.min(5, 1 + Math.floor((roundNumber - 1) / 5));
+  const timePerRound = Math.max(3.2, 8.2 - (roundNumber - 1) * 0.18);
+  const difficultyLabel = computeDifficultyLabel(tier);
 
   return {
     id: 0,
@@ -441,14 +417,14 @@ export function getEndlessLevelConfig(roundNumber: number): LevelDef {
     mode: 'hybrid',
     targetRounds: 999,
     timePerRound: Number(timePerRound.toFixed(2)),
-    timeStepDown: 0.22,
-    minTimePerRound: 3.5,
+    timeStepDown: 0.18,
+    minTimePerRound: 3.2,
     maxLives: 3,
     tier,
     difficultyLabel,
     memoryGridSize: tier >= 3 ? 4 : 3,
-    memoryCount: Math.min(6, 3 + Math.floor(tier * 0.7)),
-    memoryFlashSec: Math.max(1.0, 1.45 - tier * 0.08),
+    memoryCount: Math.min(7, 3 + Math.floor(tier * 0.8)),
+    memoryFlashSec: Math.max(0.95, 1.45 - tier * 0.08),
     logicMix: 'both',
     starThresholds: [1500, 3000],
   };
