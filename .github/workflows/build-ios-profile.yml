@@ -1,0 +1,108 @@
+name: Build iOS Installer Profile
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "HTTPS URL for the game"
+        required: false
+        default: "https://ais-pre-eevwhqxdnymbhoaxraurkr-7750359948.europe-west3.run.app"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ios-mobileconfig"
+  cancel-in-progress: true
+
+jobs:
+  build-ios-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Generate and validate iOS .mobileconfig installer
+        env:
+          APP_URL: ${{ inputs.app_url || vars.IOS_APP_URL || 'https://ais-pre-eevwhqxdnymbhoaxraurkr-7750359948.europe-west3.run.app' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import plistlib
+          import uuid
+
+          app_url = os.environ["APP_URL"].strip()
+          if not app_url.startswith("https://"):
+              raise SystemExit(f"APP_URL must start with https:// (got: {app_url})")
+
+          icon_path = "public/apple-touch-icon.png"
+          with open(icon_path, "rb") as f:
+              icon_bytes = f.read()
+
+          if not icon_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+              raise SystemExit(f"Invalid PNG icon at {icon_path}")
+
+          webclip_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, "com.ahmedhabib.nabdalaql.webclip")).upper()
+          profile_uuid = str(uuid.uuid5(uuid.NAMESPACE_DNS, "com.ahmedhabib.nabdalaql.profile")).upper()
+
+          profile = {
+              "PayloadContent": [
+                  {
+                      "FullScreen": True,
+                      "Icon": icon_bytes,
+                      "IgnoreManifestScope": True,
+                      "IsRemovable": True,
+                      "Label": "نبض العقل",
+                      "PayloadDescription": "تثبيت لعبة نبض العقل على الشاشة الرئيسية بملء الشاشة",
+                      "PayloadDisplayName": "نبض العقل",
+                      "PayloadIdentifier": "com.ahmedhabib.nabdalaql.webclip",
+                      "PayloadOrganization": "Ahmed Habib",
+                      "PayloadType": "com.apple.webClip.managed",
+                      "PayloadUUID": webclip_uuid,
+                      "PayloadVersion": 1,
+                      "Precomposed": True,
+                      "URL": app_url,
+                  }
+              ],
+              "PayloadDescription": "ملف تثبيت لعبة نبض العقل (100 مرحلة) على شاشة الآيفون الرئيسية بملء الشاشة — تطوير Ahmed Habib",
+              "PayloadDisplayName": "نبض العقل — iOS",
+              "PayloadIdentifier": "com.ahmedhabib.nabdalaql.profile",
+              "PayloadOrganization": "Ahmed Habib",
+              "PayloadRemovalDisallowed": False,
+              "PayloadType": "Configuration",
+              "PayloadUUID": profile_uuid,
+              "PayloadVersion": 1,
+          }
+
+          output = "nabd-al-aql.mobileconfig"
+          with open(output, "wb") as f:
+              plistlib.dump(profile, f, sort_keys=True)
+
+          # Verify generated XML plist parses cleanly
+          with open(output, "rb") as f:
+              loaded = plistlib.load(f)
+          assert loaded["PayloadContent"][0]["URL"] == app_url
+          assert loaded["PayloadContent"][0]["FullScreen"] is True
+          assert len(loaded["PayloadContent"][0]["Icon"]) == len(icon_bytes)
+          print(f"Generated valid {output} ({os.path.getsize(output)} bytes) -> {app_url}")
+          PY
+
+      - name: Upload iOS .mobileconfig artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: nabd-al-aql.mobileconfig
+          path: nabd-al-aql.mobileconfig
+          archive: false
+          if-no-files-found: error
+
+      - name: Write iPhone install instructions
+        run: |
+          echo "### تم بناء ملف تثبيت الآيفون بنجاح — nabd-al-aql.mobileconfig" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "1. نزّل ملف **nabd-al-aql.mobileconfig** مباشرةً من قسم **Artifacts** بالأسفل على جهاز الآيفون." >> "$GITHUB_STEP_SUMMARY"
+          echo "2. اضغط على الملف، ثم افتح **الإعدادات ← تم تنزيل ملف التعريف**." >> "$GITHUB_STEP_SUMMARY"
+          echo "3. اضغط **تثبيت** وأدخل رمز قفل الآيفون، ثم اضغط **تثبيت** للتأكيد." >> "$GITHUB_STEP_SUMMARY"
+          echo "4. ستظهر أيقونة **نبض العقل** على الشاشة الرئيسية وتعمل بملء الشاشة كتطبيق مستقل!" >> "$GITHUB_STEP_SUMMARY"
